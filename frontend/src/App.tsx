@@ -1,4 +1,4 @@
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import AppLayout from "./layouts/AppLayout";
 import ProtectedRoute from "./components/ProtectedRoute";
 import DashboardPage from "./features/dashboard/DashboardPage";
@@ -12,13 +12,14 @@ import AlertsPage from "./features/alerts/AlertsPage";
 import HistoryPage from "./features/history/HistoryPage";
 import AutomationsPage from "./features/automations/AutomationsPage";
 import AuditPage from "./features/audit/AuditPage";
-import LoginPage from "./pages/LoginPage";
-import PlaceholderPage from "./pages/PlaceholderPage";
+import LandingPage from "./pages/LandingPage";
+import DemoRequestsPage from "./features/demo-requests/DemoRequestsPage";
+import ProfilePage from "./features/profile/ProfilePage";
 
 export default function App() {
   return (
     <Routes>
-      <Route path="login" element={<LoginPage />} />
+      <Route path="login" element={<LandingPage />} />
       <Route element={<ProtectedRoute />}>
         <Route element={<AppLayout />}>
           <Route index element={<DashboardPage />} />
@@ -33,9 +34,11 @@ export default function App() {
           <Route element={<ProtectedRoute roles={["admin"]} />}>
             <Route path="audit" element={<AuditPage />} />
           </Route>
-          <Route path="settings" element={<PlaceholderPage title="Configuración" phase={7} />} />
+          <Route path="profile" element={<ProfilePage />} />
+          <Route path="settings" element={<Navigate to="/profile" replace />} />
           <Route element={<ProtectedRoute roles={["admin"]} />}>
             <Route path="users" element={<UsersPage />} />
+            <Route path="demo-requests" element={<DemoRequestsPage />} />
           </Route>
         </Route>
       </Route>

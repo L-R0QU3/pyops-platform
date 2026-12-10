@@ -10,20 +10,20 @@ import AvailabilityChart from "./AvailabilityChart";
 
 function StatCard({ label, value, icon, hint }: { label: string; value: ReactNode; icon: ReactNode; hint?: string }) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-4">
-      <div className="flex items-center justify-between text-slate-500">
+    <div className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
+      <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
         <span className="text-sm">{label}</span>
         {icon}
       </div>
       <p className="mt-2 text-2xl font-semibold" data-testid={`stat-${label}`}>{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{hint}</p>}
     </div>
   );
 }
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="rounded-lg border border-slate-200 bg-white p-4">
+    <section className="rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4">
       <h3 className="mb-3 font-semibold">{title}</h3>
       {children}
     </section>
@@ -32,9 +32,9 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
 
 function SystemStatus() {
   const { data, error } = useQuery({ queryKey: ["health"], queryFn: getHealth, refetchInterval: 60_000 });
-  if (error) return <p role="alert" className="text-sm text-red-600">No se pudo contactar la API: {error.message}</p>;
-  if (!data) return <p className="text-sm text-slate-500">Comprobando API…</p>;
-  return <p className="text-sm text-green-700">API: {data.status} · Base de datos: {data.database} · Entorno: {data.environment}</p>;
+  if (error) return <p role="alert" className="text-sm text-red-600 dark:text-red-400">No se pudo contactar la API: {error.message}</p>;
+  if (!data) return <p className="text-sm text-slate-500 dark:text-slate-400">Comprobando API…</p>;
+  return <p className="text-sm text-green-700 dark:text-green-400">API: {data.status} · Base de datos: {data.database} · Entorno: {data.environment}</p>;
 }
 
 export default function DashboardPage() {
@@ -51,10 +51,10 @@ export default function DashboardPage() {
         <SystemStatus />
       </div>
 
-      {isPending && <p role="status" className="text-slate-500">Cargando indicadores…</p>}
+      {isPending && <p role="status" className="text-slate-500 dark:text-slate-400">Cargando indicadores…</p>}
 
       {error && (
-        <div role="alert" className="rounded border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="rounded border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 p-4 text-sm text-red-700 dark:text-red-300">
           No se pudieron cargar los indicadores: {error.message}
           <button type="button" onClick={() => refetch()} disabled={isFetching} className="ml-3 underline">Reintentar</button>
         </div>
@@ -89,7 +89,7 @@ export default function DashboardPage() {
                 <ul className="divide-y">
                   {data.monitors.map((m) => (
                     <li key={m.id} className="flex items-center justify-between py-2 text-sm">
-                      <span>{m.name} <span className="text-slate-400">({m.check_type})</span>{!m.is_enabled && <span className="ml-1 text-slate-400">· deshabilitado</span>}</span>
+                      <span>{m.name} <span className="text-slate-400 dark:text-slate-500">({m.check_type})</span>{!m.is_enabled && <span className="ml-1 text-slate-400 dark:text-slate-500">· deshabilitado</span>}</span>
                       <StatusBadge status={m.current_status} />
                     </li>
                   ))}
@@ -105,7 +105,7 @@ export default function DashboardPage() {
                   {data.recent_events.map((e) => (
                     <li key={e.id} className="py-2 text-sm">
                       <p>{e.message}</p>
-                      <p className="text-xs text-slate-500">{e.monitor_name ?? "Monitor eliminado"} · {formatDateTime(e.created_at)}</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">{e.monitor_name ?? "Monitor eliminado"} · {formatDateTime(e.created_at)}</p>
                     </li>
                   ))}
                 </ul>
@@ -119,7 +119,7 @@ export default function DashboardPage() {
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="text-slate-500">
+                  <thead className="text-slate-500 dark:text-slate-400">
                     <tr><th className="py-1">Servicio</th><th>Resultado</th><th>HTTP</th><th>Respuesta</th><th>Fecha</th></tr>
                   </thead>
                   <tbody className="divide-y">

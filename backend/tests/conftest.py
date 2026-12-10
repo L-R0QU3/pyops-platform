@@ -36,7 +36,7 @@ def _migrated_database():
 def _clean_tables(_migrated_database):
     with engine.begin() as conn:
         conn.execute(text(
-            "TRUNCATE users, audit_logs, assets, monitors, check_results, events, alerts, automation_runs, automation_tasks, revoked_tokens "
+            "TRUNCATE users, audit_logs, assets, monitors, check_results, events, alerts, automation_runs, automation_tasks, revoked_tokens, demo_requests "
             "RESTART IDENTITY CASCADE"
         ))
     from app.services.automations import ensure_default_tasks_standalone
@@ -44,7 +44,10 @@ def _clean_tables(_migrated_database):
     ensure_default_tasks_standalone()  # las 3 tareas predefinidas, como tras la migración
     from app.api.v1.auth import reset_login_limits
 
-    reset_login_limits()  # los límites de login viven en memoria: cada prueba empieza de cero
+    reset_login_limits()
+    from app.api.v1.demo_requests import reset_demo_limits
+
+    reset_demo_limits()  # los límites de login viven en memoria: cada prueba empieza de cero
     yield
 
 

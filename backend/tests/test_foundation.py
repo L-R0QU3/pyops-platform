@@ -7,7 +7,7 @@ from sqlalchemy import inspect, text
 from app.db.session import engine
 from app.main import app
 
-EXPECTED = {"roles", "users", "assets", "monitors", "check_results", "events", "alerts", "automation_tasks", "automation_runs", "audit_logs", "revoked_tokens"}
+EXPECTED = {"roles", "users", "assets", "monitors", "check_results", "events", "alerts", "automation_tasks", "automation_runs", "audit_logs", "revoked_tokens", "demo_requests"}
 
 
 def test_migrations_create_all_tables():

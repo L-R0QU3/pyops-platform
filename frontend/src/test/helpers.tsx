@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { vi } from "vitest";
 import App from "../App";
 import { AuthProvider } from "../features/auth/AuthContext";
+import { ThemeProvider } from "../features/theme/ThemeContext";
 import type { Asset } from "../services/assets";
 import type { AuditEntry } from "../services/audit";
 import type { AutomationRun, AutomationTask, TaskType } from "../services/automations";
@@ -51,13 +52,15 @@ export function mockApi(routes: Record<string, Handler>) {
 export function renderApp(path = "/") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <QueryClientProvider client={qc}>
-      <AuthProvider>
-        <MemoryRouter initialEntries={[path]}>
-          <App />
-        </MemoryRouter>
-      </AuthProvider>
-    </QueryClientProvider>,
+    <ThemeProvider>
+      <QueryClientProvider client={qc}>
+        <AuthProvider>
+          <MemoryRouter initialEntries={[path]}>
+            <App />
+          </MemoryRouter>
+        </AuthProvider>
+      </QueryClientProvider>
+    </ThemeProvider>,
   );
 }
 

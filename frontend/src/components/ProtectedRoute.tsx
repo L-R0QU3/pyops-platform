@@ -10,13 +10,13 @@ export default function ProtectedRoute({ roles }: { roles?: Role[] }) {
   const { user, isLoading } = useAuth();
   const location = useLocation();
 
-  if (isLoading) return <p role="status" className="p-8 text-slate-500">Verificando sesión…</p>;
+  if (isLoading) return <p role="status" className="p-8 text-slate-500 dark:text-slate-400">Verificando sesión…</p>;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   if (roles && user.role !== "admin" && !roles.includes(user.role)) {
     return (
       <section role="alert">
         <h2 className="mb-2 text-2xl font-semibold">Acceso denegado</h2>
-        <p className="text-slate-500">No tienes permisos para ver esta sección.</p>
+        <p className="text-slate-500 dark:text-slate-400">No tienes permisos para ver esta sección.</p>
       </section>
     );
   }

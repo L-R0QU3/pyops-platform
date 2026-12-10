@@ -7,7 +7,12 @@ Autenticación: `Authorization: Bearer <token>`. Errores en formato `{"detail": 
 | GET | `/health` | público | Estado de API y PostgreSQL |
 | POST | `/auth/login` | público | Body `{email, password}` → `{access_token, token_type, expires_in, user}`. 401 con mensaje genérico si falla. **429** (con cabecera `Retry-After`) tras `LOGIN_MAX_FAILURES` fallos del mismo correo en `LOGIN_LOCKOUT_SECONDS`, o al superar `LOGIN_IP_RATE_PER_MINUTE` intentos desde una IP |
 | POST | `/auth/logout` | autenticado | Revoca el token usado en la petición (204). Desde ese momento ese token responde 401 en toda la API; otras sesiones del mismo usuario siguen activas |
+| POST | `/demo-requests` | **público** | Solicitud de demo desde la landing. Body `{name, email, company?, message, website?}` (`website` es una trampa para bots: si viene con valor se responde 201 sin guardar). 201 `{message}`; 422 validación; **429** tras 5 por IP/hora o 200 en total/hora |
+| GET | `/demo-requests` | admin | `?handled=true\|false&page&page_size` → página con `pending` (total de pendientes) |
+| PATCH | `/demo-requests/{id}` | admin | `{is_handled}`; auditado |
 | GET | `/auth/me` | autenticado | Usuario actual |
+| PATCH | `/auth/me` | autenticado | Perfil propio. Body `{full_name}` (2–150). Cualquier otro campo (rol, correo, estado) → 422 |
+| POST | `/auth/me/password` | autenticado | Body `{current_password, new_password}` → `{access_token, token_type, expires_in, user}`. Cierra **todas** las sesiones del usuario y devuelve un token nuevo para la actual. **400** si la actual es incorrecta o la nueva es igual (no 401, para no cerrar la sesión en el frontend); **422** si la nueva no cumple la política; **429** tras 5 actuales incorrectas en 15 min |
 | GET | `/dashboard/summary` | autenticado | Indicadores reales para el dashboard (ver definiciones abajo) |
 | GET | `/assets` | autenticado | Listado paginado. Query: `q`, `asset_type`, `status`, `archived` (true = solo archivados), `sort` (name, inventory_code, asset_type, status, created_at), `order` (asc/desc), `page` (≥1), `page_size` (1–100, def. 20). Devuelve `{items, total, page, page_size, pages}` |
 | GET | `/assets/types` | autenticado | Tipos de equipo en uso (para filtros) |

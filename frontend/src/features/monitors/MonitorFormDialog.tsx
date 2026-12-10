@@ -9,7 +9,7 @@ interface Props {
 }
 
 function FieldError({ message }: { message?: string }) {
-  return message ? <p className="mt-1 text-sm text-red-600">{message}</p> : null;
+  return message ? <p className="mt-1 text-sm text-red-600 dark:text-red-400">{message}</p> : null;
 }
 
 const toInt = (v: string): number | null => (v.trim() === "" || Number.isNaN(Number(v)) ? null : Math.trunc(Number(v)));
@@ -78,13 +78,13 @@ export default function MonitorFormDialog({ monitor, onClose }: Props) {
     });
   }
 
-  const input = "w-full rounded border border-slate-300 px-3 py-2";
+  const input = "w-full rounded border border-slate-300 dark:border-slate-700 px-3 py-2";
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:items-center">
       <form role="dialog" aria-modal="true" aria-labelledby="monitor-form-title" onSubmit={onSubmit} noValidate
-        className="my-8 w-full max-w-xl space-y-4 rounded-lg bg-white p-6 shadow-lg">
+        className="my-8 w-full max-w-xl space-y-4 rounded-lg bg-white dark:bg-slate-900 p-6 shadow-lg">
         <h3 id="monitor-form-title" className="text-lg font-semibold">{editing ? "Editar monitor" : "Nuevo monitor"}</h3>
-        {mutation.error && <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-700">{mutation.error.message}</p>}
+        {mutation.error && <p role="alert" className="rounded bg-red-50 dark:bg-red-950/40 p-3 text-sm text-red-700 dark:text-red-300">{mutation.error.message}</p>}
 
         <div>
           <label htmlFor="m-name" className="mb-1 block text-sm font-medium">Nombre</label>
@@ -109,7 +109,7 @@ export default function MonitorFormDialog({ monitor, onClose }: Props) {
         <div>
           <label htmlFor="m-target" className="mb-1 block text-sm font-medium">{isTcp ? "Host o IP" : "URL"}</label>
           <input id="m-target" maxLength={500} placeholder={isTcp ? "ejemplo.com" : `${f.check_type}://ejemplo.com/salud`} value={f.target} onChange={set("target")} className={input} />
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Solo se permiten destinos públicos. Direcciones privadas, loopback, link-local y de metadatos cloud están bloqueadas por seguridad.
           </p>
           <FieldError message={errors.target} />
@@ -144,8 +144,8 @@ export default function MonitorFormDialog({ monitor, onClose }: Props) {
           </label>
         )}
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded border border-slate-300 px-3 py-1.5 text-sm">Cancelar</button>
-          <button type="submit" disabled={mutation.isPending} className="rounded bg-slate-900 px-3 py-1.5 text-sm text-white disabled:opacity-60">
+          <button type="button" onClick={onClose} className="rounded border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-sm">Cancelar</button>
+          <button type="submit" disabled={mutation.isPending} className="rounded bg-slate-900 dark:bg-cobalt-500 px-3 py-1.5 text-sm text-white disabled:opacity-60">
             {mutation.isPending ? "Guardando…" : "Guardar"}
           </button>
         </div>

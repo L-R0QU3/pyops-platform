@@ -33,6 +33,9 @@ def get_token_claims(
 
 def get_current_user(claims: TokenClaims = Depends(get_token_claims), db: Session = Depends(get_db)) -> User:
     user = db.get(User, claims.user_id)
+    # Sesiones anteriores a un cambio de contraseña: inválidas.
+    if user is not None and user.tokens_valid_after is not None and claims.issued_at < user.tokens_valid_after:
+        raise _UNAUTHORIZED
     # Se revalida contra la BD en cada petición: un usuario desactivado pierde acceso al instante.
     if user is None or not user.is_active:
         raise _UNAUTHORIZED

@@ -11,7 +11,7 @@ interface Props {
 const nullIfEmpty = (v: string) => (v.trim() === "" ? null : v.trim());
 
 function FieldError({ message }: { message?: string }) {
-  return message ? <p className="mt-1 text-sm text-red-600">{message}</p> : null;
+  return message ? <p className="mt-1 text-sm text-red-600 dark:text-red-400">{message}</p> : null;
 }
 
 export default function AssetFormDialog({ asset, onClose }: Props) {
@@ -82,14 +82,14 @@ export default function AssetFormDialog({ asset, onClose }: Props) {
     });
   }
 
-  const input = "w-full rounded border border-slate-300 px-3 py-2";
+  const input = "w-full rounded border border-slate-300 dark:border-slate-700 px-3 py-2";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:items-center">
       <form role="dialog" aria-modal="true" aria-labelledby="asset-form-title" onSubmit={onSubmit} noValidate
-        className="my-8 w-full max-w-2xl space-y-4 rounded-lg bg-white p-6 shadow-lg">
+        className="my-8 w-full max-w-2xl space-y-4 rounded-lg bg-white dark:bg-slate-900 p-6 shadow-lg">
         <h3 id="asset-form-title" className="text-lg font-semibold">{editing ? "Editar activo" : "Nuevo activo"}</h3>
-        {mutation.error && <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-700">{mutation.error.message}</p>}
+        {mutation.error && <p role="alert" className="rounded bg-red-50 dark:bg-red-950/40 p-3 text-sm text-red-700 dark:text-red-300">{mutation.error.message}</p>}
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -159,8 +159,8 @@ export default function AssetFormDialog({ asset, onClose }: Props) {
         </div>
 
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded border border-slate-300 px-3 py-1.5 text-sm">Cancelar</button>
-          <button type="submit" disabled={mutation.isPending} className="rounded bg-slate-900 px-3 py-1.5 text-sm text-white disabled:opacity-60">
+          <button type="button" onClick={onClose} className="rounded border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-sm">Cancelar</button>
+          <button type="submit" disabled={mutation.isPending} className="rounded bg-slate-900 dark:bg-cobalt-500 px-3 py-1.5 text-sm text-white disabled:opacity-60">
             {mutation.isPending ? "Guardando…" : "Guardar"}
           </button>
         </div>

@@ -1,5 +1,12 @@
 const TOKEN_KEY = "pyops.token";
 
+/**
+ * Origen de la API.
+ * - Desarrollo / Docker: vacío → rutas relativas (/api/v1/...) que el proxy de Vite reenvía al backend.
+ * - Producción (Vercel): VITE_API_URL=https://tu-api.onrender.com, fijado al compilar.
+ */
+export const API_BASE = (import.meta.env.VITE_API_URL ?? "").trim().replace(/\/+$/, "");
+
 // El token vive en sessionStorage (se borra al cerrar la pestaña). Ver docs/SECURITY.md.
 export const tokenStore = {
   get(): string | null {
@@ -55,7 +62,7 @@ export async function apiFetch<T>(path: string, init: RequestInit & { json?: unk
   if (json !== undefined) finalHeaders.set("Content-Type", "application/json");
   if (token) finalHeaders.set("Authorization", `Bearer ${token}`);
 
-  const res = await fetch(`/api/v1${path}`, {
+  const res = await fetch(`${API_BASE}/api/v1${path}`, {
     ...rest,
     headers: finalHeaders,
     body: json !== undefined ? JSON.stringify(json) : rest.body,

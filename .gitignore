@@ -10,3 +10,5 @@ dist/
 .vscode/*
 !.vscode/extensions.json
 *.log
+# Grabaciones temporales de scripts/capture_media.py
+docs/video/.tmp/

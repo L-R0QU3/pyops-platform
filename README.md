@@ -1,127 +1,171 @@
-# PyOps — Plataforma de Automatización y Monitoreo TI
+# PyOps
 
-Proyecto de portafolio Full Stack (no es un producto empresarial certificado ni apto para infraestructura crítica).
-Centraliza inventario de equipos TI, monitoreo de servicios, historial, eventos/alertas, automatizaciones y auditoría.
+**Monitoreo inteligente para equipos de TI.** PyOps vigila tus sitios y servicios cada minuto, avisa cuando algo falla y
+guarda la ficha de cada equipo de la empresa: inventario, monitoreo, alertas, automatizaciones y auditoría en una sola
+aplicación web.
 
-## Estado real del proyecto
+> **Demo online próximamente.** Mientras tanto puedes probarla en tu equipo en unos minutos con Docker
+> ([instrucciones](#probar-en-local-con-docker)). La guía de despliegue (Vercel + Render + Supabase) ya está en
+> [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-| Fase | Estado |
+Proyecto de portafolio full stack: FastAPI + PostgreSQL + React. No es un producto certificado para infraestructura crítica.
+
+---
+
+## Video de demostración
+
+[![Ver el video de demostración de PyOps (1 minuto)](docs/screenshots/01-dashboard-claro.png)](docs/video/pyops-demo.mp4)
+
+*Clic en la imagen para ver el recorrido de un minuto: landing → inicio de sesión → dashboard → alta de un activo →
+alerta crítica y monitor afectado.* Archivo: [`docs/video/pyops-demo.mp4`](docs/video/pyops-demo.mp4).
+
+<!--
+  Para que el video se reproduzca dentro del README: edita este archivo en github.com, arrastra
+  docs/video/pyops-demo.mp4 a esta línea y guarda. GitHub sube el video y escribe un enlace
+  https://github.com/user-attachments/assets/... que se muestra como reproductor. Pégalo aquí:
+-->
+
+## Qué hace
+
+- **Monitoreo HTTP, HTTPS y TCP** en segundo plano, con historial, disponibilidad y tiempos de respuesta. Distingue
+  entre en línea, lento (umbral configurable), caído y sin datos.
+- **Eventos y alertas sin ruido:** solo se genera una alerta cuando un servicio cambia de estado (INFO, WARNING,
+  CRITICAL), con bandeja de leídas/no leídas.
+- **Inventario de activos TI:** routers, switches, servidores y PCs con IP, fabricante, garantía y responsable; búsqueda,
+  filtros, archivado e historial de cambios. Cada monitor puede vincularse a un activo.
+- **Automatizaciones seguras:** tareas predefinidas y programables (comprobación de monitores, resumen de disponibilidad,
+  limpieza de registros) con historial de ejecuciones. No ejecuta comandos ni código arbitrario.
+- **Auditoría:** quién hizo qué y cuándo, sin guardar nunca contraseñas ni tokens.
+- **Roles:** administrador, técnico y consulta, comprobados en el backend en cada petición.
+- **Página pública** con formulario «Solicitar demo» y bandeja de solicitudes para administradores.
+- **Modo claro y oscuro** (la preferencia se recuerda), diseño adaptable a móvil.
+
+## Capturas
+
+| Modo claro | Modo oscuro |
 |---|---|
-| 0 Inspección y planificación | Completada |
-| 1 Fundamentos (backend, frontend, PostgreSQL, Alembic, Docker) | Completada, con Docker **sin probar** (ver limitaciones) |
-| 2 Autenticación y dashboard | Completada |
-| 3 Activos TI | Completada |
-| 4 Monitoreo | Completada |
-| 5 Eventos y alertas | Completada |
-| 6 Automatizaciones y auditoría | Completada |
-| 7 Calidad y cierre | Pendiente |
+| ![Dashboard con indicadores y disponibilidad por hora](docs/screenshots/01-dashboard-claro.png) | ![Detalle de un monitor con tiempos de respuesta](docs/screenshots/05-detalle-monitor-oscuro.png) |
+| **Dashboard** | **Detalle de un monitor** |
+| ![Inventario de activos TI](docs/screenshots/02-activos-claro.png) | ![Eventos por cambio de estado](docs/screenshots/06-eventos-oscuro.png) |
+| **Activos TI** | **Eventos** |
+| ![Listado de monitores](docs/screenshots/03-monitoreo-claro.png) | ![Automatizaciones y su historial](docs/screenshots/07-automatizaciones-oscuro.png) |
+| **Monitoreo** | **Automatizaciones** |
+| ![Bandeja de alertas](docs/screenshots/04-alertas-claro.png) | ![Perfil y cambio de contraseña](docs/screenshots/08-perfil-oscuro.png) |
+| **Alertas** | **Mi perfil** |
 
-Hoy funciona: API FastAPI con `/api/v1/health` (comprueba PostgreSQL), 9 tablas con migración Alembic, frontend con navegación y página de estado conectada a la API.
-También funciona: login/logout, JWT, roles (admin/técnico/consulta), gestión de usuarios por API y rutas protegidas en el frontend.
-Dashboard con indicadores reales (con estados vacíos mientras no existan datos) y pantalla de gestión de usuarios para administradores.
-Inventario de activos TI: alta, edición, búsqueda, filtros, orden, paginación, archivado/restauración e historial de cambios.
-Monitoreo de servicios HTTP/HTTPS/TCP en segundo plano con historial, estadísticas y protección SSRF (ver docs/SECURITY.md).
-Eventos por cambio de estado (solo transiciones), alertas INFO/WARNING/CRITICAL con estado leído/no leído, historial global e indicador de notificaciones.
-Automatizaciones: tareas predefinidas y seguras (comprobación de monitores, limpieza de registros antiguos, resumen de disponibilidad) con historial de ejecuciones, y pantalla de Auditoría (solo administradores).
-**Aún no existe**: monitores, alertas, automatizaciones (esas rutas del frontend son marcadores de posición).
+## Probar en local con Docker
 
-## Tecnologías
-Python 3.12, FastAPI, SQLAlchemy 2, Alembic, PostgreSQL 16, Pytest · React 19, TypeScript, Vite, Tailwind 4, React Router, TanStack Query, Recharts, Lucide · pnpm · Docker Compose.
+Requisitos: Docker Engine con Docker Compose y Git. Probado en Windows 11 con WSL2 (Ubuntu) y Docker Engine instalado
+dentro de WSL.
 
-## Requisitos
-- Python 3.12 o superior (verificado con 3.12.3 y 3.14.6).
-- Node 22+ y pnpm (`npm i -g pnpm`).
-- PostgreSQL 16 (instalado en Windows, o en Ubuntu/WSL con `sudo apt install postgresql` y `sudo service postgresql start`).
-- Docker es **opcional** (ver más abajo); no hace falta para desarrollar.
-
-## 1. Base de datos (una sola vez)
-Edita `scripts/setup-db.sql` (cambia la contraseña) y ejecútalo:
-```
-psql -U postgres -f scripts/setup-db.sql
-```
-Crea el usuario `pyops` y las bases `pyops` y `pyops_test`.
-
-## 2. Backend
-### Windows PowerShell
-PowerShell 5 **no acepta `&&`**: escribe cada comando por separado.
-```powershell
-cd backend
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.txt
-copy .env.example .env
-```
-Si `Activate.ps1` da error de permisos: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
-Edita `backend/.env`: pon tu contraseña en `DATABASE_URL` y genera `SECRET_KEY` con
-`python -c "import secrets; print(secrets.token_urlsafe(48))"`.
-```powershell
-python -c "import fastapi, sqlalchemy, alembic; print('dependencias OK')"
-python -m alembic upgrade head
-python -m uvicorn app.main:app --reload --port 8000
-```
-Usa siempre `python -m alembic` / `python -m uvicorn` (así no depende del PATH). Docs: http://localhost:8000/docs · Salud: http://localhost:8000/api/v1/health
-
-### Ubuntu / WSL
 ```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements-dev.txt
+# 1. Clonar (en WSL puede ser /mnt/c/Proyectos o, más rápido, una carpeta de Linux como ~/proyectos)
+git clone https://github.com/L-R0QU3/pyops-platform.git
+cd pyops-platform
+
+# 2. Variables de entorno: copia el ejemplo y cambia SECRET_KEY (y si quieres POSTGRES_PASSWORD)
 cp .env.example .env
-python -m alembic upgrade head
-python -m uvicorn app.main:app --reload --port 8000
+python3 -c "import secrets; print(secrets.token_urlsafe(48))"   # pega el resultado en SECRET_KEY dentro de .env
+
+# 3. Levantar PostgreSQL, backend y frontend (aplica las migraciones al arrancar)
+docker compose up -d --build
+
+# 4. Cargar los datos de demostración (solo funciona con la base vacía; nunca borra nada)
+docker compose exec backend python -m app.scripts.seed_demo_data --password 'DemoPyOps2026'
 ```
 
-### Crear el primer administrador
-Tras `alembic upgrade head` (siembra los roles), crea tu usuario administrador. La contraseña se pide por teclado (mín. 10 caracteres con mayúsculas, minúsculas y números). Usa un correo con dominio real, no `.local`.
-```
-python -m app.scripts.create_admin --email tu@correo.com --name "Tu Nombre"
-```
-Con Docker Compose:
-```
+Abre **http://localhost:5173** y pulsa «Iniciar sesión». La API queda en http://localhost:8000 y su documentación
+interactiva en http://localhost:8000/docs.
+
+### Cuenta demo
+
+| Correo | Contraseña | Rol | Qué puede hacer |
+|---|---|---|---|
+| `ana.rojas@pyops.dev` | `DemoPyOps2026` | Consulta | Ver todo el panel (solo lectura) |
+
+Los datos de demostración también crean un administrador (`admin@pyops.dev`) y dos técnicos
+(`maria.gonzalez@pyops.dev`, `carlos.munoz@pyops.dev`) con la misma contraseña, para probar todos los roles **en tu
+equipo**. Si antes creaste tu propio `admin@pyops.dev`, el script lo reutiliza y conserva tu contraseña.
+
+### Comandos útiles
+
+```bash
+docker compose logs -f backend                    # ver logs de la API y del planificador
+docker compose up -d --build                      # tras cambiar código (las imágenes copian el código; no hay volúmenes)
 docker compose exec backend python -m app.scripts.create_admin --email tu@correo.com --name "Tu Nombre"
+docker compose down                               # detener (conserva los datos)
+docker compose down -v                            # detener y BORRAR la base de datos
 ```
-Si hay cambios de código con Docker: `docker compose up --build` (las imágenes copian el código; no hay volúmenes).
 
-## 3. Frontend (otra terminal)
+Para desarrollar sin Docker (backend con venv y `uvicorn --reload`, frontend con `pnpm dev`), ver
+[docs/TESTING.md](docs/TESTING.md) y los `.env.example` de `backend/` y `frontend/`.
+
+## Arquitectura
+
 ```
-cd frontend
-pnpm install
-pnpm dev
+ Navegador ── React SPA (Vite) ──/api/v1──▶ FastAPI ──▶ services ──▶ repositories ──▶ SQLAlchemy ──▶ PostgreSQL
+                                              │
+                                              ├─ monitoring/  motor HTTP/TCP + política anti-SSRF + máquina de estados
+                                              └─ automation/  planificador (APScheduler) + tareas predefinidas
 ```
-http://localhost:5173
 
-## Monitoreo: variables opcionales (en `.env` del backend o en `environment:` del servicio backend)
-Todas tienen valor por defecto; **no hace falta configurar nada** para empezar.
-| Variable | Por defecto | Para qué |
-|---|---|---|
-| `ALLOW_PRIVATE_TARGETS` | `false` | `true` permite monitorear loopback y redes privadas (tu LAN). Metadatos cloud y link-local siguen bloqueados. Solo para entornos confiables |
-| `MONITOR_ALLOWED_HOSTS` | vacío | Lista separada por comas (`ejemplo.com, *.empresa.cl, 10.0.0.0/24`): si se define, solo esos destinos |
-| `SCHEDULER_ENABLED` | `true` | `false` desactiva las comprobaciones en segundo plano |
-| `AUTOMATION_TICK_SECONDS` | `5` | Cada cuánto el planificador busca tareas vencidas (incluida la comprobación de monitores) |
+- **Backend por capas:** `api` (validación y permisos) → `services` (reglas de negocio) → `repositories` (consultas) →
+  `models`. Migraciones con Alembic.
+- **Planificador seguro con varios procesos:** cada tarea se reclama en PostgreSQL con `FOR UPDATE SKIP LOCKED` y un
+  arrendamiento, así nunca se ejecuta dos veces. En servicios que se duermen (Render gratis) un cron externo puede
+  disparar el ciclo con `POST /api/v1/internal/run-due`.
+- **Alertas por transición:** una máquina de estados decide si un resultado cambia el estado del servicio; solo entonces
+  crea un evento y una alerta.
+- **Seguridad:** JWT con revocación al cerrar sesión, bloqueo temporal tras intentos fallidos, cambio de contraseña que
+  cierra las demás sesiones, contraseñas con Argon2, protección SSRF en los monitores (bloquea redes privadas y
+  metadatos de la nube) y auditoría de cada cambio. Detalle en [docs/SECURITY.md](docs/SECURITY.md).
 
-Dentro de Docker, `127.0.0.1` es el propio contenedor: para vigilar algo de tu PC usa `host.docker.internal` con `ALLOW_PRIVATE_TARGETS=true`.
+Más detalle en [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) y las decisiones razonadas en
+[docs/DECISIONS.md](docs/DECISIONS.md).
 
-### Migración de la FASE 6
-`alembic upgrade head` crea `automation_runs` y siembra tres tareas. Con Docker Compose se aplica sola al reiniciar el backend. **La limpieza de registros nace deshabilitada**: el administrador decide cuándo activarla (haz copia de seguridad antes: el borrado es irreversible).
+## Stack
 
-## Docker (opcional)
-El autor reporta que funciona en WSL Ubuntu; no ha sido ejecutado por el asistente que escribió estos archivos. No es necesario para desarrollar.
+| Capa | Tecnologías |
+|---|---|
+| Backend | Python 3.12, FastAPI, SQLAlchemy 2, Alembic, Pydantic 2, APScheduler, httpx, PyJWT, Argon2 |
+| Base de datos | PostgreSQL 16 |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query, React Router, Recharts, Lucide, IBM Plex |
+| Pruebas | Pytest (495 pruebas contra PostgreSQL real), Vitest + Testing Library (168), Playwright para capturas y video |
+| Infraestructura | Docker Compose; preparado para Vercel (frontend), Render (API) y Supabase (BD) |
+
+## Estructura
+
 ```
-copy .env.example .env
-docker compose up --build
+backend/   API FastAPI: app/{api,services,repositories,models,schemas,monitoring,automation,scripts}, tests/, alembic/
+frontend/  SPA React: src/{pages,features,components,layouts,services,hooks}
+docs/      arquitectura, API, base de datos, seguridad, pruebas, despliegue, decisiones, capturas y video
+scripts/   capture_media.py (capturas y video con Playwright), setup-db.sql
 ```
 
 ## Pruebas
+
 ```bash
-cd backend ; python -m pytest -q      # requiere la BD pyops_test
-cd frontend ; pnpm test
+cd backend && python -m pytest -q     # necesita PostgreSQL con la base pyops_test (ver docs/TESTING.md)
+cd frontend && pnpm test && pnpm lint && pnpm build
 ```
-Resultados reales en [docs/TESTING.md](docs/TESTING.md).
+
+## Regenerar capturas y video
+
+Con la app levantada y los datos de demostración cargados:
+
+```bash
+sudo apt install -y python3-venv ffmpeg
+python3 -m venv ~/.venvs/pyops-media && source ~/.venvs/pyops-media/bin/activate
+pip install playwright==1.65.3 && python -m playwright install --with-deps chromium
+PYOPS_PASSWORD='DemoPyOps2026' python scripts/capture_media.py     # --only shots | --only video | --hidpi
+```
 
 ## Documentación
-`docs/AI_HANDOFF.md` (continuidad entre IAs), `ROADMAP.md`, `ARCHITECTURE.md`, `DATABASE.md`, `SECURITY.md`, `TESTING.md`, `DECISIONS.md`.
 
-## Limitaciones conocidas
-- `docker compose`: funcionamiento reportado por el autor en WSL; no verificado por el asistente.
-- Sin límite de intentos de login ni revocación de tokens (ver docs/SECURITY.md).
+[API](docs/API.md) · [Arquitectura](docs/ARCHITECTURE.md) · [Base de datos](docs/DATABASE.md) ·
+[Seguridad](docs/SECURITY.md) · [Pruebas](docs/TESTING.md) · [Despliegue](docs/DEPLOYMENT.md) ·
+[Decisiones](docs/DECISIONS.md) · [Hoja de ruta](docs/ROADMAP.md)
+
+## Autor
+
+Roque ([@L-R0QU3](https://github.com/L-R0QU3)). Proyecto de portafolio.

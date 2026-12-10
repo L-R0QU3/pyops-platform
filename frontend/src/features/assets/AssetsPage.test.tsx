@@ -74,7 +74,8 @@ describe("Activos — listado", () => {
     const { calls } = setup({ list: (p) => (p.get("q") ? page([]) : page([a1])) });
     await screen.findByRole("link", { name: "Laptop Ventas" });
     await userEvent.type(screen.getByLabelText("Buscar"), "zzz");
-    expect(await screen.findByText("Sin resultados para los filtros aplicados")).toBeInTheDocument();
+    // El buscador espera a que termines de escribir (debounce): con la suite en paralelo, 1 s de margen se queda corto.
+    expect(await screen.findByText("Sin resultados para los filtros aplicados", {}, { timeout: 3000 })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Limpiar filtros" }));
     expect(await screen.findByRole("link", { name: "Laptop Ventas" })).toBeInTheDocument();
     expect(calls.at(-1)!.get("q")).toBeNull();

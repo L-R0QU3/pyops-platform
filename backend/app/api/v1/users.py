@@ -5,7 +5,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import require_roles
 from app.api.v1.auth import to_public
-from app.core.security import hash_password
+from app.core.security import hash_password, sessions_cutoff
 from app.db.session import get_db
 from app.models import Role, User
 from app.models.enums import RoleName
@@ -78,6 +78,7 @@ def update_user(
         changes["is_active"] = payload.is_active
     if payload.password is not None:
         user.hashed_password = hash_password(payload.password)
+        user.tokens_valid_after = sessions_cutoff()  # una contraseña nueva expulsa las sesiones abiertas
         changes["password_changed"] = True  # nunca se guarda la contraseña
 
     log_action(db, "user_updated", actor.id, "user", user.id, changes)

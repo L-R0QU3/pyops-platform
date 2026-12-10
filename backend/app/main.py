@@ -37,11 +37,19 @@ async def lifespan(_: FastAPI):
     await automation_runner.shutdown()
 
 
-app = FastAPI(title=f"{settings.app_name} API", version="0.1.0", docs_url="/docs", openapi_url="/api/v1/openapi.json", lifespan=lifespan)
+app = FastAPI(
+    title=f"{settings.app_name} API",
+    version="1.0.0",
+    docs_url="/docs" if settings.docs_enabled else None,
+    redoc_url=None,
+    openapi_url="/api/v1/openapi.json" if settings.docs_enabled else None,
+    lifespan=lifespan,
+)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origins_list,
+    allow_origin_regex=settings.cors_origin_regex or None,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["Authorization", "Content-Type"],

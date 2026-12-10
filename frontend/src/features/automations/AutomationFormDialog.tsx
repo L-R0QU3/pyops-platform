@@ -17,7 +17,7 @@ function splitFrequency(seconds: number): { value: string; unit: Unit } {
 }
 
 function FieldError({ message }: { message?: string }) {
-  return message ? <p className="mt-1 text-sm text-red-600">{message}</p> : null;
+  return message ? <p className="mt-1 text-sm text-red-600 dark:text-red-400">{message}</p> : null;
 }
 
 function initialConfig(fields: TaskField[], source: Record<string, ConfigValue>): Record<string, string | boolean> {
@@ -100,15 +100,15 @@ export default function AutomationFormDialog({ task, onClose }: Props) {
     if (Object.keys(next).length === 0) mutation.mutate({ frequency_seconds: seconds, config: cfg });
   }
 
-  const input = "w-full rounded border border-slate-300 px-3 py-2";
+  const input = "w-full rounded border border-slate-300 dark:border-slate-700 px-3 py-2";
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/40 p-4">
-      <form role="dialog" aria-modal="true" aria-labelledby="auto-form-title" onSubmit={onSubmit} noValidate className="my-8 w-full max-w-xl space-y-4 rounded-lg bg-white p-6 shadow-lg">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 sm:items-center">
+      <form role="dialog" aria-modal="true" aria-labelledby="auto-form-title" onSubmit={onSubmit} noValidate className="my-8 w-full max-w-xl space-y-4 rounded-lg bg-white dark:bg-slate-900 p-6 shadow-lg">
         <h3 id="auto-form-title" className="text-lg font-semibold">{editing ? "Editar tarea" : "Nueva tarea"}</h3>
-        <p className="rounded bg-slate-50 p-2 text-xs text-slate-600">Solo se pueden usar operaciones predefinidas y seguras. No es posible ejecutar comandos ni código propio.</p>
-        {typesError && <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-700">No se pudo cargar el catálogo de tareas: {typesError.message}</p>}
-        {mutation.error && <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-700">{mutation.error.message}</p>}
-        {isPending && <p role="status" className="text-sm text-slate-500">Cargando catálogo…</p>}
+        <p className="rounded bg-slate-50 dark:bg-slate-800/50 p-2 text-xs text-slate-600 dark:text-slate-400">Solo se pueden usar operaciones predefinidas y seguras. No es posible ejecutar comandos ni código propio.</p>
+        {typesError && <p role="alert" className="rounded bg-red-50 dark:bg-red-950/40 p-3 text-sm text-red-700 dark:text-red-300">No se pudo cargar el catálogo de tareas: {typesError.message}</p>}
+        {mutation.error && <p role="alert" className="rounded bg-red-50 dark:bg-red-950/40 p-3 text-sm text-red-700 dark:text-red-300">{mutation.error.message}</p>}
+        {isPending && <p role="status" className="text-sm text-slate-500 dark:text-slate-400">Cargando catálogo…</p>}
 
         {!editing && types && (
           <div>
@@ -117,11 +117,11 @@ export default function AutomationFormDialog({ task, onClose }: Props) {
               <option value="">Selecciona…</option>
               {creatable.map((t) => <option key={t.task_type} value={t.task_type}>{t.label}</option>)}
             </select>
-            {type && <p className="mt-1 text-xs text-slate-500">{type.description}</p>}
+            {type && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{type.description}</p>}
             <FieldError message={errors.type} />
           </div>
         )}
-        {editing && type && <p className="text-sm text-slate-600"><span className="font-medium">Tipo:</span> {type.label}</p>}
+        {editing && type && <p className="text-sm text-slate-600 dark:text-slate-400"><span className="font-medium">Tipo:</span> {type.label}</p>}
 
         <div>
           <label htmlFor="t-name" className="mb-1 block text-sm font-medium">Nombre</label>
@@ -143,7 +143,7 @@ export default function AutomationFormDialog({ task, onClose }: Props) {
                   {UNITS.map((u) => <option key={u.key} value={u.key}>{u.label}</option>)}
                 </select>
               </div>
-              <p className="mt-1 text-xs text-slate-500">Permitido: de {formatFrequency(type.min_frequency).replace("cada ", "")} a {formatFrequency(type.max_frequency).replace("cada ", "")}.</p>
+              <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Permitido: de {formatFrequency(type.min_frequency).replace("cada ", "")} a {formatFrequency(type.max_frequency).replace("cada ", "")}.</p>
               <FieldError message={errors.frequency} />
             </div>
             {type.fields.map((f) => (
@@ -156,7 +156,7 @@ export default function AutomationFormDialog({ task, onClose }: Props) {
                   <>
                     <label htmlFor={`cfg-${f.key}`} className="mb-1 block text-sm font-medium">{f.label}</label>
                     <input id={`cfg-${f.key}`} inputMode="numeric" value={String(config[f.key] ?? "")} onChange={(e) => setConfig((c) => ({ ...c, [f.key]: e.target.value }))} className={input} />
-                    <p className="mt-1 text-xs text-slate-500">Entre {f.min} y {f.max}.</p>
+                    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">Entre {f.min} y {f.max}.</p>
                   </>
                 )}
                 <FieldError message={errors[`cfg_${f.key}`]} />
@@ -171,8 +171,8 @@ export default function AutomationFormDialog({ task, onClose }: Props) {
         )}
 
         <div className="flex justify-end gap-2">
-          <button type="button" onClick={onClose} className="rounded border border-slate-300 px-3 py-1.5 text-sm">Cancelar</button>
-          <button type="submit" disabled={mutation.isPending || isPending} className="rounded bg-slate-900 px-3 py-1.5 text-sm text-white disabled:opacity-60">{mutation.isPending ? "Guardando…" : "Guardar"}</button>
+          <button type="button" onClick={onClose} className="rounded border border-slate-300 dark:border-slate-700 px-3 py-1.5 text-sm">Cancelar</button>
+          <button type="submit" disabled={mutation.isPending || isPending} className="rounded bg-slate-900 dark:bg-cobalt-500 px-3 py-1.5 text-sm text-white disabled:opacity-60">{mutation.isPending ? "Guardando…" : "Guardar"}</button>
         </div>
       </form>
     </div>

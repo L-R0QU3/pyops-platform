@@ -53,6 +53,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(data.user);
   }, []);
 
-  const value = useMemo(() => ({ user, isLoading, login, logout }), [user, isLoading, login, logout]);
+  const setSession = useCallback((token: string, u: User) => {
+    tokenStore.set(token);
+    setUser(u);
+  }, []);
+  const updateUser = useCallback((u: User) => setUser(u), []);
+
+  const value = useMemo(
+    () => ({ user, isLoading, login, logout, setSession, updateUser }),
+    [user, isLoading, login, logout, setSession, updateUser],
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

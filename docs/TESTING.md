@@ -1,4 +1,7 @@
 # Pruebas — resultados reales (2026-11-16)
+
+> **Estado al cierre de la FASE 7:** backend `python -m pytest -q` → **495 passed**; frontend `pnpm test` → **168 passed**, `pnpm lint` sin avisos, `pnpm build` OK. Las secciones siguientes conservan el detalle histórico por fase.
+
 Entorno de verificación: Linux, PostgreSQL 16 local, Node 22.
 
 ## Backend — `python -m pytest -q` → **432 passed** (Python 3.12.3 y 3.14.6)

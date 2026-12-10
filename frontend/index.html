@@ -1,10 +1,22 @@
 <!doctype html>
-<html lang="en">
+<html lang="es">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>frontend</title>
+    <meta name="description" content="PyOps: monitoreo de servicios, inventario de equipos y automatizaciones para equipos de TI." />
+    <title>PyOps · Monitoreo para equipos de TI</title>
+    <script>
+      // Aplica el tema antes de pintar la página (evita el destello blanco al recargar en modo oscuro).
+      (function () {
+        try {
+          var t = localStorage.getItem("pyops.theme");
+          if (t !== "dark" && t !== "light") t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          if (t === "dark") document.documentElement.classList.add("dark");
+          document.documentElement.style.colorScheme = t;
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

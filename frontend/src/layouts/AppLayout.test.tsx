@@ -65,3 +65,41 @@ describe("Notificaciones internas y navegación", () => {
     expect(screen.queryByRole("link", { name: "Usuarios" })).not.toBeInTheDocument();
   });
 });
+
+describe("Menú móvil", () => {
+  it("el botón ☰ abre el menú, Escape lo cierra y devuelve el foco", async () => {
+    const userEvent = (await import("@testing-library/user-event")).default;
+    setup(0);
+    const open = await screen.findByRole("button", { name: "Abrir menú" });
+    expect(open).toHaveAttribute("aria-expanded", "false");
+    expect(open).toHaveAttribute("aria-controls", "main-menu");
+    await userEvent.click(open);
+    expect(open).toHaveAttribute("aria-expanded", "true");
+    expect(document.getElementById("main-menu")).toHaveClass("translate-x-0");
+    await userEvent.keyboard("{Escape}");
+    expect(open).toHaveAttribute("aria-expanded", "false");
+    expect(document.getElementById("main-menu")).toHaveClass("-translate-x-full", "invisible");
+    expect(open).toHaveFocus();
+  });
+
+  it("al navegar desde el menú se cierra solo", async () => {
+    const userEvent = (await import("@testing-library/user-event")).default;
+    setup(0);
+    await userEvent.click(await screen.findByRole("button", { name: "Abrir menú" }));
+    await userEvent.click(screen.getByRole("link", { name: "Historial" }));
+    expect(screen.getByRole("button", { name: "Abrir menú" })).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("el botón ✕ cierra el menú", async () => {
+    const userEvent = (await import("@testing-library/user-event")).default;
+    setup(0);
+    await userEvent.click(await screen.findByRole("button", { name: "Abrir menú" }));
+    await userEvent.click(screen.getByRole("button", { name: "Cerrar menú" }));
+    expect(screen.getByRole("button", { name: "Abrir menú" })).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("en la cabecera móvil hay acceso directo a las alertas sin leer", async () => {
+    setup(3);
+    expect(await screen.findByRole("link", { name: "Ver 3 alertas sin leer" })).toHaveAttribute("href", "/alerts");
+  });
+});

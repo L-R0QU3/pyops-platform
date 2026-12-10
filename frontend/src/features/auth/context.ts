@@ -6,6 +6,10 @@ export interface AuthState {
   isLoading: boolean;
   login: (email: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
+  /** Sustituye el token (p. ej. tras cambiar la contraseña) y el usuario, sin pasar por el login. */
+  setSession: (token: string, user: User) => void;
+  /** Actualiza los datos del usuario en memoria (p. ej. tras editar el perfil). */
+  updateUser: (user: User) => void;
 }
 
 export const AuthContext = createContext<AuthState | null>(null);

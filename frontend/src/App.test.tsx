@@ -13,6 +13,14 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
+
+/** La página /login es la landing: el formulario vive en un diálogo que se abre con «Iniciar sesión». */
+async function openLogin() {
+  renderApp("/login");
+  await userEvent.click((await screen.findAllByRole("button", { name: "Iniciar sesión" }))[0]);
+  expect(screen.getByRole("dialog", { name: "Iniciar sesión" })).toBeInTheDocument();
+}
+
 describe("protección de rutas", () => {
   it("redirige al login si no hay sesión, sin llamar a la API", async () => {
     const spy = mockApi({});
@@ -56,7 +64,7 @@ describe("protección de rutas", () => {
 describe("login", () => {
   it("valida el formulario en el cliente y no llama a la API", async () => {
     const spy = mockApi({});
-    renderApp("/login");
+    await openLogin();
     await userEvent.type(await screen.findByLabelText("Correo"), "no-es-correo");
     await userEvent.click(screen.getByRole("button", { name: /Ingresar/ }));
     expect(screen.getByText("Ingresa un correo válido")).toBeInTheDocument();
@@ -69,7 +77,7 @@ describe("login", () => {
       "POST /auth/login": () => json({ access_token: "abc", token_type: "bearer", expires_in: 3600, user: admin }),
       ...health,
     });
-    renderApp("/login");
+    await openLogin();
     await userEvent.type(await screen.findByLabelText("Correo"), "admin@example.com");
     await userEvent.type(screen.getByLabelText("Contraseña"), "ClaveSegura123");
     await userEvent.click(screen.getByRole("button", { name: /Ingresar/ }));
@@ -92,7 +100,7 @@ describe("login", () => {
 
   it("muestra el error de la API y no guarda token", async () => {
     mockApi({ "POST /auth/login": () => json({ detail: "Correo o contraseña incorrectos" }, 401) });
-    renderApp("/login");
+    await openLogin();
     await userEvent.type(await screen.findByLabelText("Correo"), "admin@example.com");
     await userEvent.type(screen.getByLabelText("Contraseña"), "mala");
     await userEvent.click(screen.getByRole("button", { name: /Ingresar/ }));
@@ -127,7 +135,7 @@ describe("login", () => {
       "POST /auth/login": () =>
         json({ detail: "Demasiados intentos de inicio de sesión. Inténtalo de nuevo en 15 minuto(s)." }, 429),
     });
-    renderApp("/login");
+    await openLogin();
     await userEvent.type(await screen.findByLabelText("Correo"), "admin@example.com");
     await userEvent.type(screen.getByLabelText("Contraseña"), "x");
     await userEvent.click(screen.getByRole("button", { name: /Ingresar/ }));

@@ -14,9 +14,9 @@ import { useAssetMutations } from "./useAssetMutations";
 const PAGE_SIZE = 20;
 
 const STATUS_STYLES: Record<AssetStatus, string> = {
-  active: "bg-green-100 text-green-800",
-  in_repair: "bg-amber-100 text-amber-800",
-  retired: "bg-slate-200 text-slate-700",
+  active: "bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300",
+  in_repair: "bg-amber-100 dark:bg-amber-900/40 text-amber-800 dark:text-amber-300",
+  retired: "bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300",
 };
 
 export function AssetStatusBadge({ status }: { status: AssetStatus }) {
@@ -68,34 +68,34 @@ export default function AssetsPage() {
   };
   const first = data && data.total > 0 ? (data.page - 1) * data.page_size + 1 : 0;
   const last = data ? Math.min(data.page * data.page_size, data.total) : 0;
-  const field = "rounded border border-slate-300 px-3 py-2 text-sm";
+  const field = "rounded border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm";
 
   return (
     <section className="space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-2xl font-semibold">Activos TI</h2>
         {writer && (
-          <button type="button" onClick={() => setForm({ asset: null })} className="flex items-center gap-1 rounded bg-slate-900 px-3 py-2 text-sm text-white">
+          <button type="button" onClick={() => setForm({ asset: null })} className="flex items-center gap-1 rounded bg-slate-900 dark:bg-cobalt-500 px-3 py-2 text-sm text-white">
             <Plus size={16} /> Nuevo activo
           </button>
         )}
       </div>
 
-      <div className="flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 bg-white p-3">
+      <div className="flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3">
         <div className="min-w-56 flex-1">
-          <label htmlFor="f-search" className="mb-1 block text-xs text-slate-500">Buscar</label>
+          <label htmlFor="f-search" className="mb-1 block text-xs text-slate-500 dark:text-slate-400">Buscar</label>
           <input id="f-search" type="search" placeholder="Nombre, código, serie, IP, responsable…" value={search}
             onChange={(e) => { setSearch(e.target.value); resetPage(); }} className={`${field} w-full`} />
         </div>
         <div>
-          <label htmlFor="f-type" className="mb-1 block text-xs text-slate-500">Tipo</label>
+          <label htmlFor="f-type" className="mb-1 block text-xs text-slate-500 dark:text-slate-400">Tipo</label>
           <select id="f-type" value={assetType} onChange={(e) => { setAssetType(e.target.value); resetPage(); }} className={field}>
             <option value="">Todos</option>
             {types.map((t) => <option key={t} value={t}>{t}</option>)}
           </select>
         </div>
         <div>
-          <label htmlFor="f-status" className="mb-1 block text-xs text-slate-500">Estado</label>
+          <label htmlFor="f-status" className="mb-1 block text-xs text-slate-500 dark:text-slate-400">Estado</label>
           <select id="f-status" value={status} onChange={(e) => { setStatus(e.target.value as AssetStatus | ""); resetPage(); }} className={field}>
             <option value="">Todos</option>
             {(Object.keys(STATUS_LABELS) as AssetStatus[]).map((s) => <option key={s} value={s}>{STATUS_LABELS[s]}</option>)}
@@ -107,15 +107,15 @@ export default function AssetsPage() {
         {filtersActive && <button type="button" onClick={clearFilters} className="pb-2 text-sm underline">Limpiar filtros</button>}
       </div>
 
-      {isPending && <p role="status" className="text-slate-500">Cargando activos…</p>}
+      {isPending && <p role="status" className="text-slate-500 dark:text-slate-400">Cargando activos…</p>}
       {error && (
-        <div role="alert" className="rounded border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+        <div role="alert" className="rounded border border-red-200 dark:border-red-900 bg-red-50 dark:bg-red-950/40 p-4 text-sm text-red-700 dark:text-red-300">
           No se pudieron cargar los activos: {error.message}
           <button type="button" onClick={() => refetch()} disabled={isFetching} className="ml-3 underline">Reintentar</button>
         </div>
       )}
       {(archive.error || restore.error) && (
-        <p role="alert" className="rounded bg-red-50 p-3 text-sm text-red-700">{(archive.error ?? restore.error)?.message}</p>
+        <p role="alert" className="rounded bg-red-50 dark:bg-red-950/40 p-3 text-sm text-red-700 dark:text-red-300">{(archive.error ?? restore.error)?.message}</p>
       )}
 
       {data && data.total === 0 && (
@@ -130,9 +130,9 @@ export default function AssetsPage() {
 
       {data && data.total > 0 && (
         <>
-          <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+          <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
             <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 text-slate-500">
+              <thead className="bg-slate-50 dark:bg-slate-800/50 text-slate-500 dark:text-slate-400">
                 <tr>
                   <SortTh field="name" sort={sort} order={order} onToggle={toggleSort}>Nombre</SortTh>
                   <SortTh field="inventory_code" sort={sort} order={order} onToggle={toggleSort}>Código</SortTh>
@@ -146,7 +146,7 @@ export default function AssetsPage() {
               <tbody className="divide-y">
                 {data.items.map((a) => (
                   <tr key={a.id}>
-                    <td className="p-3"><Link to={`/assets/${a.id}`} className="font-medium text-blue-700 hover:underline">{a.name}</Link></td>
+                    <td className="p-3"><Link to={`/assets/${a.id}`} className="font-medium text-blue-700 dark:text-blue-400 hover:underline">{a.name}</Link></td>
                     <td>{a.inventory_code}</td>
                     <td>{a.asset_type}</td>
                     <td>{a.responsible ?? "—"}</td>
@@ -154,7 +154,7 @@ export default function AssetsPage() {
                     <td><AssetStatusBadge status={a.status} /></td>
                     <td className="space-x-2 pr-3 text-right">
                       {writer && !a.is_archived && <button type="button" aria-label={`Editar ${a.name}`} onClick={() => setForm({ asset: a })} className="underline">Editar</button>}
-                      {writer && !a.is_archived && <button type="button" aria-label={`Archivar ${a.name}`} onClick={() => setToArchive(a)} className="text-red-600 underline">Archivar</button>}
+                      {writer && !a.is_archived && <button type="button" aria-label={`Archivar ${a.name}`} onClick={() => setToArchive(a)} className="text-red-600 dark:text-red-400 underline">Archivar</button>}
                       {writer && a.is_archived && <button type="button" aria-label={`Restaurar ${a.name}`} onClick={() => restore.mutate(a.id)} className="underline">Restaurar</button>}
                     </td>
                   </tr>
@@ -162,12 +162,12 @@ export default function AssetsPage() {
               </tbody>
             </table>
           </div>
-          <div className="flex items-center justify-between text-sm text-slate-600">
+          <div className="flex items-center justify-between text-sm text-slate-600 dark:text-slate-400">
             <span>Mostrando {first}–{last} de {data.total}</span>
             <div className="flex items-center gap-2">
-              <button type="button" onClick={() => setPage(page - 1)} disabled={page <= 1} className="rounded border border-slate-300 px-3 py-1 disabled:opacity-40">Anterior</button>
+              <button type="button" onClick={() => setPage(page - 1)} disabled={page <= 1} className="rounded border border-slate-300 dark:border-slate-700 px-3 py-1 disabled:opacity-40">Anterior</button>
               <span>Página {data.page} de {data.pages}</span>
-              <button type="button" onClick={() => setPage(page + 1)} disabled={page >= data.pages} className="rounded border border-slate-300 px-3 py-1 disabled:opacity-40">Siguiente</button>
+              <button type="button" onClick={() => setPage(page + 1)} disabled={page >= data.pages} className="rounded border border-slate-300 dark:border-slate-700 px-3 py-1 disabled:opacity-40">Siguiente</button>
             </div>
           </div>
         </>

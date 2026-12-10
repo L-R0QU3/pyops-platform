@@ -1,1 +1,72 @@
 @import "tailwindcss";
+@import "@fontsource-variable/ibm-plex-sans";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+/* Modo oscuro por clase (`<html class="dark">`), controlado por ThemeContext, no por el sistema operativo. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --color-cobalt-400: #6b8cf5;
+  --color-cobalt-500: #2f5bea;
+  --color-cobalt-600: #2549c4;
+  --color-ink: #0b1220;
+}
+
+@layer base {
+  /* Tailwind 4 pinta los bordes con currentColor por defecto: en modo oscuro las líneas quedarían blancas. */
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-slate-200);
+  }
+  .dark *,
+  .dark ::before,
+  .dark ::after {
+    border-color: var(--color-slate-800);
+  }
+
+  body {
+    background-color: var(--color-slate-50);
+    color: var(--color-slate-900);
+    -webkit-font-smoothing: antialiased;
+  }
+  .dark body {
+    background-color: var(--color-ink);
+    color: var(--color-slate-100);
+  }
+
+  /* Separación mínima entre columnas en todas las tablas. */
+  th,
+  td {
+    padding-inline-end: 0.75rem;
+  }
+  /* Encabezados en una línea: en móvil la tabla se desplaza en horizontal en lugar de partir cada título. */
+  th {
+    white-space: nowrap;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-cobalt-500);
+    outline-offset: 2px;
+  }
+}
+
+/* Landing: las barras del tablero "se llenan" una sola vez al cargar. Sin animación si el usuario lo pide. */
+@keyframes landing-tick-in {
+  from {
+    transform: scaleY(0.15);
+    opacity: 0;
+  }
+}
+.landing-tick {
+  transform-origin: bottom;
+  animation: landing-tick-in 420ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-tick {
+    animation: none;
+  }
+}
